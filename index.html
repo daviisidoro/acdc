@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AC/DC - Rock N' Roll Thunder Experience</title>
+    <!-- Google Fonts para tipografia agressiva e premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Oswald:wght@300;500;700&family=Rock+Salt&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================
+           VARIÁVEIS DE DESIGN E CORES (PALETA SHOW)
+           ========================================== */
+        :root {
+            --bg-pure: #050505;
+            --bg-dark: #0a0a0a;
+            --bg-card: #121212;
+            --primary-electric: #ff2a2a; /* Vermelho Palco */
+            --secondary-lightning: #ff9900; /* Laranja Fogo */
+            --accent-gold: #ffcc00; /* Amarelo Alta Voltagem */
+            --text-light: #f5f5f5;
+            --text-muted: #aaaaaa;
+            --font-rock: 'Metal Mania', cursive;
+            --font-body: 'Oswald', sans-serif;
+            --font-wild: 'Rock Salt', cursive;
+            --neon-shadow: 0 0 10px rgba(255, 42, 42, 0.8), 0 0 20px rgba(255, 153, 0, 0.5);
+            --lightning-glow: drop-shadow(0 0 8px #ffcc00) drop-shadow(0 0 20px #ff9900);
+        }
+
+        /* RESET E GERAIS */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; font-size: 16px; overflow-x: hidden; background-color: var(--bg-pure); color: var(--text-light); font-family: var(--font-body); }
+        body { overflow-x: hidden; min-height: 100vh; background-color: var(--bg-pure); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-pure); }
+        ::-webkit-scrollbar-thumb { background: var(--primary-electric); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-gold); }
+
+        /* CURSOR & PROGRESS BAR */
+        #custom-cursor { width: 20px; height: 20px; border: 2px solid var(--accent-gold); border-radius: 50%; position: fixed; transform: translate(-50%, -50%); pointer-events: none; z-index: 10000; mix-blend-mode: difference; }
+        @media (max-width: 768px) { #custom-cursor { display: none !important; } } /* Ocultar no mobile */
+        
+        .sparkle { position: fixed; width: 4px; height: 4px; background: var(--secondary-lightning); pointer-events: none; border-radius: 50%; z-index: 9999; animation: explode 0.6s ease-out forwards; }
+        @media (max-width: 768px) { .sparkle { display: none !important; } }
+        
+        @keyframes explode { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--mx), var(--my)) scale(0); opacity: 0; } }
+
+        #progress-bar { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--primary-electric), var(--secondary-lightning), var(--accent-gold)); width: 0%; z-index: 9999; transition: width 0.1s ease-out; }
+
+        /* INTRO CINEMATOGRÁFICA */
+        #concert-intro { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: radial-gradient(circle at center, #150505 0%, #000000 100%); z-index: 9000; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; transition: transform 1.2s cubic-bezier(0.85, 0, 0.15, 1), opacity 1.2s; }
+        #concert-intro.fade-out { transform: translateY(-100vh) scale(0.9); opacity: 0; pointer-events: none; }
+        .smoke-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.01' numOctaves='4' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.15'/></svg>"); opacity: 0.4; animation: smokeMove 30s linear infinite; pointer-events: none; }
+        @keyframes smokeMove { 0% { background-position: 0% 0%; } 100% { background-position: 100% 100%; } }
+        .lightning-flash { position: absolute; width: 100%; height: 100%; background: #ffffff; opacity: 0; pointer-events: none; z-index: 9001; }
+        .intro-logo-container { position: relative; z-index: 9002; text-align: center; perspective: 1000px; }
+        .intro-logo { font-family: var(--font-rock); font-size: clamp(3.5rem, 15vw, 8rem); letter-spacing: 5px; color: #111; text-shadow: 0 0 20px rgba(0,0,0,0.8); animation: logoGlow 3s infinite alternate; display: inline-flex; align-items: center; gap: 5px;}
+        .intro-logo span.bolt svg { width: clamp(40px, 12vw, 90px); height: clamp(40px, 12vw, 90px); fill: var(--accent-gold); filter: var(--lightning-glow); animation: boltFlicker 0.4s infinite alternate; }
+        
+        @keyframes logoGlow { 0% { color: #111; text-shadow: 0 0 10px rgba(0,0,0,0.9); } 50% { color: #fff; text-shadow: 0 0 30px var(--primary-electric), 0 0 50px var(--secondary-lightning); } 100% { color: #eedddd; text-shadow: 0 0 20px var(--primary-electric); } }
+        @keyframes boltFlicker { 0% { opacity: 0.3; transform: scale(0.95) skewX(-5deg); } 50% { opacity: 1; transform: scale(1.05) skewX(5deg); } 100% { opacity: 0.8; transform: scale(1) skewX(0deg); } }
+        
+        .start-btn { margin-top: 40px; padding: 15px 45px; font-family: var(--font-body); font-size: clamp(1.1rem, 4vw, 1.5rem); font-weight: bold; text-transform: uppercase; color: #fff; background: linear-gradient(135deg, #111 0%, #222 100%); border: 3px solid var(--primary-electric); cursor: pointer; position: relative; overflow: hidden; z-index: 9002; box-shadow: 0 0 15px rgba(255, 42, 42, 0.4); transition: all 0.4s ease; }
+        .start-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,204,0,0.4), transparent); transition: 0.5s; }
+        .start-btn:hover::before { left: 100%; }
+        .start-btn:hover { color: var(--bg-pure); background: var(--accent-gold); border-color: var(--accent-gold); box-shadow: 0 0 30px var(--accent-gold), 0 0 50px var(--secondary-lightning); transform: scale(1.05); }
+
+        /* HEADER */
+        header { position: fixed; top: 0; width: 100%; z-index: 800; background: linear-gradient(to bottom, rgba(0,0,0,0.95) 70%, transparent); backdrop-filter: blur(5px); border-bottom: 1px solid rgba(255,42,42,0.15); transition: all 0.5s ease; }
+        .nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; }
+        .nav-logo { font-family: var(--font-rock); font-size: clamp(1.8rem, 5vw, 2.2rem); color: var(--text-light); text-decoration: none; letter-spacing: 2px; display: inline-flex; align-items: center; }
+        .nav-logo span svg { width: 0.8em; height: 0.8em; fill: var(--accent-gold); margin: 0 2px;}
+        
+        nav ul { display: flex; list-style: none; gap: 25px; }
+        nav ul a { color: var(--text-muted); text-decoration: none; font-size: 1.1rem; text-transform: uppercase; font-weight: 500; letter-spacing: 1px; transition: color 0.3s, text-shadow 0.3s; position: relative; padding: 5px 0; }
+        nav ul a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--primary-electric); transition: width 0.3s; }
+        nav ul a:hover::after { width: 100%; }
+        nav ul a:hover { color: var(--text-light); text-shadow: 0 0 8px var(--primary-electric); }
+        
+        .menu-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 5px; margin-left: auto; z-index: 1001;}
+        .menu-toggle span { width: 25px; height: 3px; background: var(--text-light); transition: 0.3s; pointer-events: none; }
+
+        /* ESTRUTURA GERAL */
+        main { overflow-x: hidden; }
+        section { min-height: 100vh; padding: clamp(60px, 10vh, 100px) 20px; position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; }
+        
+        /* CORREÇÃO DO SVG NOS TÍTULOS */
+        .section-title { font-family: var(--font-rock); font-size: clamp(2.5rem, 8vw, 4rem); text-align: center; margin-bottom: clamp(30px, 6vw, 50px); color: var(--text-light); letter-spacing: 3px; position: relative; text-transform: uppercase; z-index: 10; }
+        .section-title::after { 
+            content: ''; 
+            display: block; 
+            width: 40px; height: 40px; margin: 15px auto 0; 
+            background: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffcc00'%3e%3cpath d='M13 2L3 14h9l-1 8 10-12h-9l1-8z'/%3e%3c/svg%3e") no-repeat center center;
+            background-size: contain; filter: drop-shadow(0 0 8px #ffcc00) drop-shadow(0 0 20px #ff9900); 
+        }
+
+        /* 1. HERO */
+        #hero { background: linear-gradient(rgba(0,0,0,0.45), rgba(5,5,5,1)), url('img/acdc-hero.jpg') center/cover no-repeat fixed; background-color: #0b0202; }
+        .hero-content { text-align: center; max-width: 900px; z-index: 20; width: 100%; position: relative;}
+        .hero-tagline { font-family: var(--font-wild); color: var(--secondary-lightning); font-size: clamp(1.2rem, 4vw, 1.8rem); margin-bottom: 20px; text-shadow: 2px 2px 4px #000; }
+        .hero-main-title { font-family: var(--font-rock); font-size: clamp(3rem, 12vw, 7rem); line-height: 1.1; margin-bottom: 30px; letter-spacing: clamp(2px, 1vw, 5px); color: #fff; text-shadow: 0 0 20px rgba(255,42,42,0.8); }
+        .hero-desc { font-size: clamp(1rem, 3vw, 1.4rem); color: var(--text-muted); margin-bottom: 40px; max-width: 700px; margin-left: auto; margin-right: auto; text-transform: uppercase; letter-spacing: 1px; line-height: 1.6;}
+        .hero-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 30; }
+        
+        .rock-btn { padding: 12px 35px; font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; border: 2px solid var(--text-light); background: transparent; color: var(--text-light); cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: inline-block; text-align: center; position: relative; z-index: 50; }
+        .rock-btn.primary { border-color: var(--primary-electric); background: linear-gradient(rgba(255,42,42,0.2), transparent); }
+        .rock-btn:hover { background: var(--primary-electric); border-color: var(--primary-electric); box-shadow: 0 0 20px var(--primary-electric); transform: translateY(-3px); }
+
+        /* 2. HISTÓRIA */
+        #history { background: linear-gradient(180deg, var(--bg-pure) 0%, var(--bg-dark) 100%); }
+        .history-grid { display: grid; grid-template-columns: 1fr 1fr; max-width: 1200px; gap: clamp(30px, 5vw, 50px); align-items: center; width: 100%; z-index: 10; }
+        .history-text { display: flex; flex-direction: column; gap: 20px; }
+        .history-text p { font-size: clamp(1rem, 2vw, 1.15rem); line-height: 1.7; color: var(--text-muted); text-align: justify; }
+        .history-text p strong { color: var(--text-light); }
+        .history-highlight { border-left: 4px solid var(--accent-gold); padding-left: 20px; font-style: italic; font-size: clamp(1.1rem, 3vw, 1.3rem); color: var(--accent-gold); font-family: var(--font-body); }
+        
+        .history-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 20px; }
+        .stat-box { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.05); padding: 30px 20px; text-align: center; transition: transform 0.4s, border-color 0.4s; position: relative; overflow: hidden; }
+        .stat-box::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--secondary-lightning); transform: scaleX(0); transition: transform 0.4s; }
+        .stat-box:hover::before { transform: scaleX(1); }
+        .stat-box:hover { transform: translateY(-5px); border-color: rgba(255,153,0,0.3); background: #161616; }
+        .stat-number { font-family: var(--font-rock); font-size: clamp(2.5rem, 6vw, 3.5rem); color: var(--accent-gold); margin-bottom: 10px; display: block; }
+        .stat-label { font-size: clamp(0.85rem, 2vw, 1rem); text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+
+        /* PARALLAX */
+        .parallax-divider { height: 40vh; min-height: 300px; width: 100%; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('img/acdc-transition-1.jpg') center/cover no-repeat fixed; display: flex; justify-content: center; align-items: center; border-top: 2px solid var(--secondary-lightning); border-bottom: 2px solid var(--secondary-lightning); }
+        .parallax-divider h3 { font-family: var(--font-wild); font-size: clamp(1.8rem, 5vw, 2.5rem); color: var(--accent-gold); text-shadow: 0 0 15px #000; text-align: center; padding: 0 20px; }
+
+        /* 3. TIMELINE */
+        #timeline { background: var(--bg-pure); }
+        .timeline-container { position: relative; max-width: 1000px; width: 100%; margin: 0 auto; z-index: 10; }
+        .timeline-container::after { content: ''; position: absolute; width: 4px; background: linear-gradient(to bottom, var(--primary-electric), var(--accent-gold), var(--secondary-lightning)); top: 0; bottom: 0; left: 50%; margin-left: -2px; }
+        
+        .timeline-item { padding: 10px 40px; position: relative; background-color: transparent; width: 50%; opacity: 0; transform: translateY(50px); transition: all 0.8s ease-out; }
+        .timeline-item.active { opacity: 1; transform: translateY(0); }
+        .timeline-item.left { left: 0; }
+        .timeline-item.right { left: 50%; }
+        
+        /* CORREÇÃO DO SVG NA TIMELINE */
+        .timeline-item::after { 
+            content: ''; position: absolute; width: 30px; height: 30px; right: -17px; background-color: var(--bg-pure); border: 2px solid var(--accent-gold); top: 15px; border-radius: 50%; z-index: 1; 
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffcc00'%3e%3cpath d='M13 2L3 14h9l-1 8 10-12h-9l1-8z'/%3e%3c/svg%3e");
+            background-size: 16px; background-repeat: no-repeat; background-position: center; box-shadow: 0 0 10px var(--accent-gold); 
+        }
+        .timeline-item.right::after { left: -17px; }
+        
+        .timeline-content { padding: 25px; background: var(--bg-card); position: relative; border-radius: 4px; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: all 0.4s ease; }
+        .timeline-content:hover { border-color: var(--primary-electric); box-shadow: var(--neon-shadow); transform: scale(1.02); }
+        .timeline-date { font-family: var(--font-rock); font-size: clamp(1.4rem, 4vw, 1.8rem); color: var(--primary-electric); margin-bottom: 10px; display: block; }
+        .timeline-content h3 { font-size: clamp(1.1rem, 3vw, 1.4rem); margin-bottom: 10px; text-transform: uppercase; color: var(--text-light); }
+        .timeline-content p { color: var(--text-muted); font-size: clamp(0.95rem, 2vw, 1rem); line-height: 1.5; }
+
+        /* 4. ÁLBUNS */
+        #albums { background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-pure) 100%); }
+        .albums-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: clamp(20px, 4vw, 40px); max-width: 1200px; width: 100%; z-index: 10; }
+        
+        .album-card { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.03); border-radius: 0; padding: 20px; text-align: center; position: relative; transform-style: preserve-3d; transform: perspective(1000px); transition: border-color 0.3s; box-shadow: 0 15px 35px rgba(0,0,0,0.6); }
+        .album-card:hover { border-color: var(--accent-gold); }
+        
+        .album-art-container { width: 100%; aspect-ratio: 1; margin-bottom: 20px; transform: translateZ(30px); position: relative; overflow: hidden; border: 2px solid #333; background: #111; box-shadow: 0 10px 20px rgba(0,0,0,0.6); border-radius: 4px; }
+        .album-art { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; display: block; }
+        .album-card:hover .album-art { transform: scale(1.1); }
+        
+        .album-year { font-family: var(--font-wild); color: var(--secondary-lightning); font-size: 1.1rem; margin-bottom: 10px; display: block; transform: translateZ(20px); }
+        .album-card h3 { font-size: 1.5rem; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 1px; transform: translateZ(25px); }
+        .album-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; transform: translateZ(15px); }
+
+        /* 5. LEGENDS */
+        #legends { background: var(--bg-pure); }
+        .legends-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: clamp(20px, 4vw, 40px); max-width: 1200px; width: 100%; z-index: 10; }
+        
+        .legend-card { background: linear-gradient(145deg, #0d0d0d 0%, #171717 100%); border: 2px solid #222; padding: 30px; text-align: center; position: relative; transition: all 0.4s ease; }
+        .legend-card::after { content: ''; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px; background: linear-gradient(45deg, transparent, var(--primary-electric), transparent, var(--accent-gold)); z-index: -1; opacity: 0; transition: opacity 0.4s; }
+        .legend-card:hover { transform: translateY(-10px) scale(1.02); border-color: transparent; box-shadow: var(--neon-shadow); }
+        .legend-card:hover::after { opacity: 1; }
+        
+        .legend-role { font-family: var(--font-wild); font-size: 0.9rem; color: var(--accent-gold); text-transform: uppercase; margin-bottom: 10px; display: block; }
+        .legend-card h3 { font-family: var(--font-rock); font-size: clamp(1.8rem, 5vw, 2.2rem); letter-spacing: 1px; margin-bottom: 15px; color: var(--text-light); }
+        .legend-card p { color: var(--text-muted); font-size: 1rem; line-height: 1.6; }
+
+        /* 6. HOJE */
+        #today { background: linear-gradient(rgba(5,5,5,0.9), rgba(5,5,5,0.9)), url('img/acdc-stage.jpg') center/cover no-repeat fixed; background-color: #0b0202; text-align: center; }
+        .today-content { max-width: 800px; z-index: 10; width: 100%; padding: 0 15px;}
+        .today-content p { font-size: clamp(1.1rem, 3vw, 1.3rem); line-height: 1.8; color: var(--text-light); margin-bottom: 30px; letter-spacing: 0.5px; }
+
+        /* 7. PLAYER */
+        #player-section { background: linear-gradient(180deg, var(--bg-pure) 0%, var(--bg-dark) 100%); }
+        .player-wrapper { background: var(--bg-card); border: 2px solid #222; max-width: 800px; width: 100%; padding: clamp(20px, 5vw, 40px); z-index: 10; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
+        
+        .track-list { display: flex; flex-direction: column; gap: 15px; }
+        .track-item { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; padding: 20px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); transition: all 0.3s; }
+        .track-item.playing { background: rgba(255, 42, 42, 0.08); border-color: var(--primary-electric); }
+        
+        .play-btn { width: 50px; height: 50px; border-radius: 50%; background: var(--primary-electric); border: none; color: #fff; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: all 0.3s; flex-shrink: 0; position: relative; z-index: 50; }
+        .play-btn svg { width: 24px; height: 24px; fill: currentColor; pointer-events: none; }
+        .play-btn:hover { background: var(--accent-gold); transform: scale(1.1); box-shadow: 0 0 15px var(--accent-gold); }
+        
+        .track-info h4 { font-size: clamp(1.1rem, 3vw, 1.3rem); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 1px; }
+        .track-info p { font-size: 0.9rem; color: var(--text-muted); }
+        
+        .track-controls-embed { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; width: 100%; max-width: 250px; }
+        .progress-container { width: 100%; height: 6px; background: #333; cursor: pointer; position: relative; border-radius: 3px; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary-electric), var(--accent-gold)); width: 0%; border-radius: 3px; transition: width 0.1s linear; }
+        .track-time { font-size: 0.85rem; color: var(--text-muted); font-family: monospace; }
+
+        /* 8. TRIVIA */
+        #trivia { background: var(--bg-pure); }
+        .trivia-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: clamp(20px, 4vw, 30px); max-width: 1200px; width: 100%; z-index: 10; }
+        .trivia-card { background: #111; border: 1px dashed #333; padding: 30px; position: relative; transition: all 0.3s; overflow: hidden; }
+        .trivia-card::before { content: 'BACKSTAGE'; position: absolute; top: 15px; right: -30px; background: var(--secondary-lightning); color: #000; font-size: 0.7rem; font-weight: bold; padding: 5px 30px; transform: rotate(45deg); letter-spacing: 1px; }
+        .trivia-card:hover { border-color: var(--secondary-lightning); background: #151515; transform: translateY(-5px); }
+        .trivia-card h3 { font-family: var(--font-body); color: var(--accent-gold); font-size: 1.4rem; margin-bottom: 15px; text-transform: uppercase; }
+        .trivia-card p { color: var(--text-muted); font-size: 1rem; line-height: 1.6; }
+
+        /* 9. OUTRO */
+        #outro { background: radial-gradient(circle at center, #110202 0%, #000000 100%); text-align: center; min-height: 80vh; }
+        .outro-container { max-width: 700px; z-index: 10; width: 100%; padding: 0 20px;}
+        .outro-logo { font-family: var(--font-rock); font-size: clamp(3rem, 12vw, 6rem); color: var(--text-light); margin-bottom: 20px; letter-spacing: 4px; animation: finalGlow 2s infinite alternate; display: flex; align-items: center; justify-content: center; gap: 10px;}
+        .outro-logo svg { width: clamp(40px, 10vw, 70px); height: clamp(40px, 10vw, 70px); fill: var(--accent-gold); }
+        @keyframes finalGlow { 0% { text-shadow: 0 0 10px rgba(255,42,42,0.5); } 100% { text-shadow: 0 0 30px var(--primary-electric), 0 0 50px var(--accent-gold); } }
+        .outro-quote { font-family: var(--font-wild); font-size: clamp(1.2rem, 4vw, 1.8rem); color: var(--accent-gold); margin-bottom: 40px; line-height: 1.5; }
+
+        /* FOOTER */
+        footer { background: #000; padding: 30px 20px; text-align: center; border-top: 1px solid #111; color: var(--text-muted); font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 5px;}
+        footer svg { width: 16px; height: 16px; fill: var(--primary-electric); }
+
+        /* ==========================================
+           RESPONSIVIDADE 100% FLUIDA
+           ========================================== */
+        @media (max-width: 992px) {
+            .history-grid { grid-template-columns: 1fr; gap: 40px; }
+            .timeline-container::after { left: 30px; }
+            .timeline-item { width: 100%; padding-left: 70px; padding-right: 0; }
+            .timeline-item.right { left: 0; }
+            .timeline-item.left::after, .timeline-item.right::after { left: 15px; right: auto; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-container { padding: 10px 15px; }
+            .menu-toggle { display: flex; margin-left: auto; z-index: 1001; position: relative; }
+            
+            nav ul {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%; left: 0; width: 100%;
+                background: rgba(10, 10, 10, 0.98);
+                backdrop-filter: blur(10px);
+                padding: 0;
+                border-bottom: 2px solid var(--primary-electric);
+            }
+            nav ul.open { display: flex; }
+            nav ul li { width: 100%; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: center; }
+            nav ul a { display: block; padding: 15px; }
+            nav ul a::after { display: none; } /* Remover linhas no hover mobile */
+            
+            .hero-buttons { flex-direction: column; width: 100%; max-width: 300px; margin: 0 auto; }
+            .rock-btn { width: 100%; }
+
+            .track-item { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 15px; }
+            .track-info { display: flex; flex-direction: column; align-items: center; }
+            .track-controls-embed { max-width: 100%; align-items: center; }
+        }
+
+        @media (max-width: 480px) {
+            .timeline-container::after { left: 20px; }
+            .timeline-item { padding-left: 55px; }
+            .timeline-item.left::after, .timeline-item.right::after { left: 5px; width: 26px; height: 26px; }
+            
+            .stat-box { padding: 20px 10px; }
+            .album-card, .legend-card, .trivia-card { padding: 20px 15px; }
+            .player-wrapper { padding: 20px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Indicador de Progresso da Página -->
+    <div id="progress-bar"></div>
+
+    <!-- Cursor Customizado -->
+    <div id="custom-cursor"></div>
+
+    <!-- INTRO CINEMATOGRÁFICA -->
+    <div id="concert-intro">
+        <div class="smoke-overlay"></div>
+        <div class="lightning-flash" id="intro-flash"></div>
+        <div class="intro-logo-container">
+            <h1 class="intro-logo">
+                AC
+                <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                DC
+            </h1>
+        </div>
+        <button class="start-btn" onclick="startConcert()">Start The Show</button>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="nav-container">
+            <a href="#hero" class="nav-logo">
+                AC
+                <span><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+                DC
+            </a>
+            <div class="menu-toggle" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+            <nav>
+                <ul id="nav-menu">
+                    <li><a href="#hero" onclick="toggleMenu()">Home</a></li>
+                    <li><a href="#history" onclick="toggleMenu()">História</a></li>
+                    <li><a href="#timeline" onclick="toggleMenu()">Linha do Tempo</a></li>
+                    <li><a href="#albums" onclick="toggleMenu()">Álbuns</a></li>
+                    <li><a href="#legends" onclick="toggleMenu()">Lendas</a></li>
+                    <li><a href="#player-section" onclick="toggleMenu()">Ouvir</a></li>
+                    <li><a href="#trivia" onclick="toggleMenu()">Curiosidades</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- 1. HERO SECTION -->
+        <section id="hero">
+            <div class="hero-content">
+                <p class="hero-tagline">Are You Ready For Rock N' Roll?</p>
+                <h2 class="hero-main-title">HIGH VOLTAGE ROCK</h2>
+                <p class="hero-desc">Mais de meio século de pura eletricidade, riffs indestrutíveis e a maior potência sonora da história do Rock mundial.</p>
+                <div class="hero-buttons">
+                    <a href="#history" class="rock-btn primary">Explorar Legado</a>
+                    <a href="#player-section" class="rock-btn">Ouvir Clássicos</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HISTÓRIA DA BANDA -->
+        <section id="history">
+            <h2 class="section-title">A Forja do Riff</h2>
+            <div class="history-grid">
+                <div class="history-text">
+                    <p class="history-highlight">"Nós não fazemos música para intelectuais, fazemos rock primitivo para o estômago e para o esqueleto."</p>
+                    <p>Fundada em Sydney, Austrália, em 1973 pelos irmãos de origem escocesa <strong>Angus e Malcolm Young</strong>, o AC/DC redefiniu os limites do Hard Rock com uma fórmula direta, crua e monumentalmente potente.</p>
+                    <p>Com a icônica farda de escola de Angus e os vocais ensurdecedores, a banda atravessou tragédias incomparáveis, como a morte prematura do lendário frontman Bon Scott, transformando o luto no álbum mais vendido da história do rock: Back in Black.</p>
+                </div>
+                <div class="history-stats">
+                    <div class="stat-box">
+                        <span class="stat-number">200M+</span>
+                        <span class="stat-label">Discos Vendidos</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">01</span>
+                        <span class="stat-label">Traspasse Geracional</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">50+</span>
+                        <span class="stat-label">Anos de Estrada</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">#2</span>
+                        <span class="stat-label">Álbum Mais Vendido</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="parallax-divider">
+            <h3>"Let There Be Rock"</h3>
+        </div>
+
+        <!-- 3. LINHA DO TEMPO -->
+        <section id="timeline">
+            <h2 class="section-title">Linha do Tempo Elétrica</h2>
+            <div class="timeline-container">
+                
+                <div class="timeline-item left">
+                    <div class="timeline-content">
+                        <span class="timeline-date">1973</span>
+                        <h3>Origem em Sydney</h3>
+                        <p>Os irmãos Angus e Malcolm Young unem forças. Surge o nome AC/DC, inspirado na etiqueta de uma máquina de costura, refletindo energia pura.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item right">
+                    <div class="timeline-content">
+                        <span class="timeline-date">1975</span>
+                        <h3>High Voltage & Bon Scott</h3>
+                        <p>Consolidação com a entrada do carismático Bon Scott. O som explode as barreiras da Austrália para o mundo.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item left">
+                    <div class="timeline-content">
+                        <span class="timeline-date">1979</span>
+                        <h3>Highway to Hell</h3>
+                        <p>O topo do mundo é alcançado com o hino supremo. Um marco definitivo que moldou as fundações do hard rock.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item right">
+                    <div class="timeline-content">
+                        <span class="timeline-date">1980</span>
+                        <h3>Ressurgimento</h3>
+                        <p>Após a perda de Bon Scott, a banda recruta Brian Johnson e lança 'Back in Black', o álbum preto de luto e vitória absoluta.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item left">
+                    <div class="timeline-content">
+                        <span class="timeline-date">1990</span>
+                        <h3>Thunderstruck</h3>
+                        <p>O riff estrondoso de Thunderstruck prova que a voltagem da banda permanecia inabalável, conquistando uma nova década inteira.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item right">
+                    <div class="timeline-content">
+                        <span class="timeline-date">Fase Atual</span>
+                        <h3>Legado Inquebrável</h3>
+                        <p>Apesar das perdas ao longo dos anos, os estádios mundiais continuam a lotar para presenciar o som da maior força do Rock.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. ÁLBUNS -->
+        <section id="albums">
+            <h2 class="section-title">Obras de Alta Voltagem</h2>
+            <div class="albums-grid">
+                
+                <div class="album-card" data-tilt>
+                    <div class="album-art-container">
+                        <!-- Substitua o src pela imagem real do álbum -->
+                        <img src="img/highway-to-hell.jpg" alt="Highway To Hell" class="album-art" onerror="this.onerror=null; this.src='https://placehold.co/400x400/111/ffcc00?text=Highway+To+Hell'">
+                    </div>
+                    <span class="album-year">1979</span>
+                    <h3>Highway to Hell</h3>
+                    <p>Ritmo frenético, guitarras cortantes e a atitude imortal de rock de estrada em sua forma mais pura.</p>
+                </div>
+
+                <div class="album-card" data-tilt>
+                    <div class="album-art-container">
+                        <!-- Substitua o src pela imagem real do álbum -->
+                        <img src="img/back-in-black.jpg" alt="Back In Black" class="album-art" onerror="this.onerror=null; this.src='https://placehold.co/400x400/111/ffcc00?text=Back+In+Black'">
+                    </div>
+                    <span class="album-year">1980</span>
+                    <h3>Back in Black</h3>
+                    <p>O maior tributo já feito e um dos álbuns mais comercializados da história da humanidade.</p>
+                </div>
+
+                <div class="album-card" data-tilt>
+                    <div class="album-art-container">
+                        <!-- Substitua o src pela imagem real do álbum -->
+                        <img src="img/the-razors-edge.jpg" alt="The Razors Edge" class="album-art" onerror="this.onerror=null; this.src='https://placehold.co/400x400/111/ffcc00?text=The+Razors+Edge'">
+                    </div>
+                    <span class="album-year">1990</span>
+                    <h3>The Razors Edge</h3>
+                    <p>Produção massiva, solos elétricos e hinos modernos cantados em uníssono por arenas lotadas.</p>
+                </div>
+
+                <div class="album-card" data-tilt>
+                    <div class="album-art-container">
+                        <!-- Substitua o src pela imagem real do álbum -->
+                        <img src="img/power-up.jpg" alt="Power Up" class="album-art" onerror="this.onerror=null; this.src='https://placehold.co/400x400/111/ffcc00?text=Power+Up'">
+                    </div>
+                    <span class="album-year">2020</span>
+                    <h3>Power Up</h3>
+                    <p>Uma declaração de sobrevivência e uma homenagem eterna ao som clássico e indestrutível.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 5. LENDAS -->
+        <section id="legends">
+            <h2 class="section-title">Hall of Fame</h2>
+            <div class="legends-grid">
+                
+                <div class="legend-card">
+                    <span class="legend-role">Guitarra Solo / Ícone</span>
+                    <h3>Angus Young</h3>
+                    <p>O eterno garoto de uniforme escolar. Seus passos frenéticos no palco e solos intensos criaram a identidade visual da banda.</p>
+                </div>
+
+                <div class="legend-card">
+                    <span class="legend-role">Guitarra Base / Mente</span>
+                    <h3>Malcolm Young</h3>
+                    <p>Considerado um dos maiores criadores de riffs rítmicos do planeta, ditava o andamento implacável das músicas.</p>
+                </div>
+
+                <div class="legend-card">
+                    <span class="legend-role">Voz / Ressurgimento</span>
+                    <h3>Brian Johnson</h3>
+                    <p>Sua voz de lixa assumiu o comando nos momentos críticos, guiando a banda rumo ao topo absoluto do mundo comercial.</p>
+                </div>
+
+                <div class="legend-card">
+                    <span class="legend-role">Voz / Alma Selvagem</span>
+                    <h3>Bon Scott</h3>
+                    <p>O poeta rebelde das ruas. Sua insolência lírica e carisma bruto definiram o DNA perigoso do AC/DC original.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 6. HOJE -->
+        <section id="today">
+            <div class="today-content">
+                <h2 class="section-title">Inabalável</h2>
+                <p>Mesmo após cinco décadas cruzando oceanos e gerando ondas magnéticas de som, o AC/DC prova que o Rock N' Roll verdadeiro nunca morre. Eles não se adaptaram às modas; o mundo é que continuou girando em torno de seus acordes fundamentais.</p>
+                <p>Os amplificadores continuam no volume máximo, as luzes vermelhas continuam queimando as retinas e a energia sonora permanece brutalmente premium.</p>
+            </div>
+        </section>
+
+        <!-- 7. PLAYER -->
+        <section id="player-section">
+            <h2 class="section-title">Clássicos Para Ouvir</h2>
+            <div class="player-wrapper">
+                <div class="track-list">
+                    
+                    <div class="track-item" data-src="musicas/highway-to-hell-preview.mp3">
+                        <button class="play-btn" onclick="togglePlay(this)"></button>
+                        <div class="track-info">
+                            <h4>Highway To Hell</h4>
+                            <p>Álbum: Highway to Hell (1979)</p>
+                        </div>
+                        <div class="track-controls-embed">
+                            <div class="progress-container" onclick="seekTrack(event, this)">
+                                <div class="progress-bar-fill"></div>
+                            </div>
+                            <span class="track-time">00:00</span>
+                        </div>
+                    </div>
+
+                    <div class="track-item" data-src="musicas/back-in-black-preview.mp3">
+                        <button class="play-btn" onclick="togglePlay(this)"></button>
+                        <div class="track-info">
+                            <h4>Back In Black</h4>
+                            <p>Álbum: Back in Black (1980)</p>
+                        </div>
+                        <div class="track-controls-embed">
+                            <div class="progress-container" onclick="seekTrack(event, this)">
+                                <div class="progress-bar-fill"></div>
+                            </div>
+                            <span class="track-time">00:00</span>
+                        </div>
+                    </div>
+
+                    <div class="track-item" data-src="musicas/thunderstruck-preview.mp3">
+                        <button class="play-btn" onclick="togglePlay(this)"></button>
+                        <div class="track-info">
+                            <h4>Thunderstruck</h4>
+                            <p>Álbum: The Razors Edge (1990)</p>
+                        </div>
+                        <div class="track-controls-embed">
+                            <div class="progress-container" onclick="seekTrack(event, this)">
+                                <div class="progress-bar-fill"></div>
+                            </div>
+                            <span class="track-time">00:00</span>
+                        </div>
+                    </div>
+
+                    <div class="track-item" data-src="musicas/you-shook-me-preview.mp3">
+                        <button class="play-btn" onclick="togglePlay(this)"></button>
+                        <div class="track-info">
+                            <h4>You Shook Me All Night Long</h4>
+                            <p>Álbum: Back in Black (1980)</p>
+                        </div>
+                        <div class="track-controls-embed">
+                            <div class="progress-container" onclick="seekTrack(event, this)">
+                                <div class="progress-bar-fill"></div>
+                            </div>
+                            <span class="track-time">00:00</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. TRIVIA -->
+        <section id="trivia">
+            <h2 class="section-title">Segredos de Camarim</h2>
+            <div class="trivia-grid">
+                
+                <div class="trivia-card">
+                    <h3>O Nome Elétrico</h3>
+                    <p>A sigla "AC/DC" (Corrente Alternada/Corrente Contínua) foi vista na parte traseira de uma máquina de costurar da família, sugerida por representar a energia elétrizante.</p>
+                </div>
+
+                <div class="trivia-card">
+                    <h3>Uniformes Rejeitados</h3>
+                    <p>Antes de adotar o uniforme de colegial, Angus testou fantasias de Homem-Aranha, Zorro e até mesmo uma paródia do Super-Homem nos palcos.</p>
+                </div>
+
+                <div class="trivia-card">
+                    <h3>O Sino de 900kg</h3>
+                    <p>Para a gravação de Hells Bells, a banda encomendou a fundição de um sino de bronze real de quase uma tonelada para obter o som sombrio ideal e o levou para as tournées.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 9. OUTRO -->
+        <section id="outro">
+            <div class="outro-container">
+                <h2 class="outro-logo">
+                    AC
+                    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    DC
+                </h2>
+                <p class="outro-quote">"FOR THOSE ABOUT TO ROCK, WE SALUTE YOU."</p>
+                <button class="rock-btn" onclick="window.scrollTo({top:0, behavior:'smooth'})">Voltar ao Topo</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 AC/DC Rock Experience. Desenvolvido com 
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> 
+        Puro Hard Rock.</p>
+    </footer>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        // 1. INTRO
+        function startConcert() {
+            const intro = document.getElementById('concert-intro');
+            const flash = document.getElementById('intro-flash');
+            
+            flash.style.opacity = '1';
+            setTimeout(() => {
+                flash.style.opacity = '0';
+                intro.classList.add('fade-out');
+                
+                // Remove the element fully after fade-out transition
+                setTimeout(() => {
+                    intro.style.display = 'none';
+                }, 1200);
+            }, 300);
+        }
+
+        setInterval(() => {
+            const intro = document.getElementById('concert-intro');
+            if (intro.style.display !== 'none' && !intro.classList.contains('fade-out')) {
+                const flash = document.getElementById('intro-flash');
+                flash.style.opacity = Math.random() > 0.4 ? '0.6' : '0';
+                setTimeout(() => flash.style.opacity = '0', 80);
+            }
+        }, 1500);
+
+        // 2. MENU MOBILE
+        function toggleMenu() {
+            const menu = document.getElementById('nav-menu');
+            if(window.innerWidth <= 768) {
+                menu.classList.toggle('open');
+            }
+        }
+
+        // 3. SCROLL E CURSOR (Somente para Desktop)
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progress-bar').style.width = scrolled + '%';
+        });
+
+        // Somente executar o custom cursor se não for mobile/touch
+        if (window.innerWidth > 768) {
+            const cursor = document.getElementById('custom-cursor');
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+                
+                if(Math.random() > 0.85) createSparkle(e.clientX, e.clientY);
+            });
+        }
+
+        function createSparkle(x, y) {
+            const sp = document.createElement('div');
+            sp.classList.add('sparkle');
+            sp.style.left = x + 'px';
+            sp.style.top = y + 'px';
+            
+            const mx = (Math.random() - 0.5) * 60;
+            const my = (Math.random() - 0.5) * 60;
+            sp.style.setProperty('--mx', mx + 'px');
+            sp.style.setProperty('--my', my + 'px');
+            
+            document.body.appendChild(sp);
+            setTimeout(() => sp.remove(), 600);
+        }
+
+        // 4. OBSERVER PARA TIMELINE
+        const timelineItems = document.querySelectorAll('.timeline-item');
+        const scrollObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.2, rootMargin: "0px 0px -50px 0px" });
+
+        timelineItems.forEach(item => scrollObserver.observe(item));
+
+        // 5. TILT 3D (Desativa de forma suave no mobile se preferir, mas fica por clique no mobile também)
+        const cards = document.querySelectorAll('[data-tilt]');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                // Previne o tilt se estiver em ecrã pequeno touch
+                if (window.innerWidth <= 768) return; 
+                
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const xc = rect.width / 2;
+                const yc = rect.height / 2;
+                const angleX = (yc - y) / 10;
+                const angleY = (x - xc) / 10;
+                card.style.transform = `perspective(1000px) rotateX(${angleX}deg) rotateY(${angleY}deg) scale(1.03)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
+            });
+        });
+
+        // 6. PLAYER DE AUDIO ESTILIZADO (Usando SVG inline para Play e Pause)
+        let activeAudio = null;
+        let activeBtn = null;
+        let activeInterval = null;
+
+        const playIcon = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+        const pauseIcon = `<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+
+        // Inicializa todos os botões com o ícone Play
+        document.querySelectorAll('.play-btn').forEach(btn => {
+            btn.innerHTML = playIcon;
+        });
+
+        function togglePlay(btn) {
+            const trackItem = btn.closest('.track-item');
+            const audioSrc = trackItem.getAttribute('data-src');
+            const fill = trackItem.querySelector('.progress-bar-fill');
+            const timeDisplay = trackItem.querySelector('.track-time');
+
+            // Pausar o mesmo botão se já estiver a tocar
+            if (activeAudio && activeBtn === btn) {
+                if (!activeAudio.paused) {
+                    activeAudio.pause();
+                    btn.innerHTML = playIcon;
+                    trackItem.classList.remove('playing');
+                    clearInterval(activeInterval);
+                } else {
+                    activeAudio.play().catch(e => console.warn('Simulação visual a correr.'));
+                    btn.innerHTML = pauseIcon;
+                    trackItem.classList.add('playing');
+                    startProgressTracker(fill, timeDisplay);
+                }
+                return;
+            }
+
+            // Parar o áudio anterior de qualquer outra faixa
+            if (activeAudio) {
+                activeAudio.pause();
+                activeBtn.innerHTML = playIcon;
+                activeBtn.closest('.track-item').classList.remove('playing');
+                clearInterval(activeInterval);
+            }
+
+            activeAudio = new Audio(audioSrc);
+            activeBtn = btn;
+            trackItem.classList.add('playing');
+            btn.innerHTML = pauseIcon;
+
+            // Se os ficheiros mp3 não existirem localmente, simula visualmente
+            activeAudio.play().catch(() => {
+                console.log("Ficheiro real não encontrado. A executar simulação visual.");
+                simulateAudioFallback(fill, timeDisplay, btn, trackItem);
+            });
+
+            if (activeAudio && !activeAudio.paused) {
+                startProgressTracker(fill, timeDisplay);
+            }
+        }
+
+        function startProgressTracker(fill, timeDisplay) {
+            activeInterval = setInterval(() => {
+                if(activeAudio && activeAudio.duration) {
+                    const pct = (activeAudio.currentTime / activeAudio.duration) * 100;
+                    fill.style.width = pct + '%';
+                    timeDisplay.innerText = formatTime(activeAudio.currentTime);
+                }
+            }, 250);
+        }
+
+        function seekTrack(event, container) {
+            if(!activeAudio) return;
+            const rect = container.getBoundingClientRect();
+            // Verifica o toque (mobile) ou o clique (desktop)
+            const clickX = (event.touches ? event.touches[0].clientX : event.clientX) - rect.left;
+            const pct = clickX / rect.width;
+            
+            container.querySelector('.progress-bar-fill').style.width = (pct * 100) + '%';
+            if(activeAudio.duration) {
+                activeAudio.currentTime = pct * activeAudio.duration;
+            }
+        }
+        
+        // Adiciona evento touch extra para suporte em ecrãs touch ao deslizar barra de música
+        document.querySelectorAll('.progress-container').forEach(container => {
+            container.addEventListener('touchstart', (e) => seekTrack(e, container), {passive: true});
+        });
+
+        function formatTime(secs) {
+            const m = Math.floor(secs / 60).toString().padStart(2, '0');
+            const s = Math.floor(secs % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function simulateAudioFallback(fill, timeDisplay, btn, item) {
+            let currentPct = 0;
+            clearInterval(activeInterval);
+            activeInterval = setInterval(() => {
+                currentPct += 1.5; 
+                fill.style.width = currentPct + '%';
+                timeDisplay.innerText = formatTime(currentPct * 0.3);
+                
+                if(currentPct >= 100) {
+                    clearInterval(activeInterval);
+                    btn.innerHTML = playIcon;
+                    item.classList.remove('playing');
+                    fill.style.width = '0%';
+                    timeDisplay.innerText = '00:00';
+                }
+            }, 300);
+        }
+    </script>
+</body>
+</html>
